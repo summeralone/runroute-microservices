@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Swagger Editor — RunRoute</title>
+    <link rel="stylesheet" href="../site.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swagger-editor-dist@4.14.6/swagger-editor.css">
+</head>
+<body>
+    <header>
+        <h1>RunRoute · Swagger Editor</h1>
+        <nav>
+            <a href="../../index.html">Главная</a>
+            <a href="../swagger-ui/">Swagger UI</a>
+            <a href="../swagger-editor/">Swagger Editor</a>
+            <a href="../../api/asyncapi.yaml">AsyncAPI (YAML)</a>
+        </nav>
+    </header>
+
+    <main style="max-width: 1600px;">
+        <label for="service">Микросервис:</label>
+        <select id="service">
+            <option value="route-service">route-service</option>
+            <option value="profile-service">profile-service</option>
+            <option value="group-run-service">group-run-service</option>
+            <option value="notification-service">notification-service</option>
+        </select>
+        <a id="source" href="../../api/route-service.yaml">Исходный YAML</a>
+        <p id="error" role="alert" hidden></p>
+        <div id="editor" style="height: 78vh;"></div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/swagger-editor-dist@4.14.6/swagger-editor-bundle.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/swagger-editor-dist@4.14.6/swagger-editor-standalone-preset.js"></script>
+    <script>
+        const serviceSelect = document.getElementById('service');
+        const sourceLink = document.getElementById('source');
+        const errorMessage = document.getElementById('error');
+
+        let editor;
+        let requestId = 0;
+
+        async function loadSpec() {
+            const currentRequest = ++requestId;
+            const path = `../../api/${serviceSelect.value}.yaml`;
+            sourceLink.href = path;
+            errorMessage.hidden = true;
+
+            try {
+                if (!window.SwaggerEditorBundle || !window.SwaggerEditorStandalonePreset) {
+                    throw new Error('Не удалось загрузить Swagger Editor.');
+                }
+
+                const response = await fetch(path);
+                if (!response.ok) {
+                    throw new Error(`Не удалось загрузить спецификацию: HTTP ${response.status}`);
+                }
+
+                const spec = await response.text();
+                if (currentRequest !== requestId) {
+                    return;
+                }
+
+                if (!editor) {
+                    // Swagger Editor 4 читает начальный документ из localStorage.
+                    localStorage.setItem('swagger-editor-content', spec);
+
+                    editor = SwaggerEditorBundle({
+                        dom_id: '#editor',
+                        layout: 'StandaloneLayout',
+                        presets: [SwaggerEditorStandalonePreset],
+                        supportedSubmitMethods: [],
+                        validatorUrl: null
+                    });
+                }
+
+                editor.specActions.updateSpec(spec);
+            } catch (error) {
+                if (currentRequest === requestId) {
+                    errorMessage.textContent = error.message;
+                    errorMessage.hidden = false;
+                }
+            }
+        }
+
+        serviceSelect.addEventListener('change', loadSpec);
+        loadSpec();
+    </script>
+</body>
+</html>

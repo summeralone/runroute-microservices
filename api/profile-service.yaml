@@ -1,0 +1,299 @@
+openapi: 3.0.3
+info:
+  title: profile-service
+  version: 1.0.0
+  description: Профили и предпочтения
+servers:
+- url: /
+  description: Корень API сервиса; публичные пути через Gateway
+tags:
+- name: public
+  description: Клиент через Gateway
+- name: internal
+  description: Только межсервисные вызовы
+security:
+- bearerAuth: []
+paths:
+  /api/v1/profiles/me:
+    get:
+      tags:
+      - public
+      summary: Мой профиль
+      operationId: getMyProfile
+      description: Мой профиль
+      responses:
+        '200':
+          description: Успешный ответ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Profile'
+              example: &id001
+                id: 00000000-0000-4000-8000-000000000002
+                displayName: Анна
+                activity: RUN
+                active: true
+        '401':
+          description: Требуется авторизация
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:runroute:error:401
+                title: Требуется авторизация
+                status: 401
+                detail: Требуется авторизация
+                correlationId: 00000000-0000-4000-8000-000000000007
+        '403':
+          description: Доступ запрещён
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:runroute:error:403
+                title: Доступ запрещён
+                status: 403
+                detail: Доступ запрещён
+                correlationId: 00000000-0000-4000-8000-000000000007
+        '404':
+          description: Ресурс не найден
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:runroute:error:404
+                title: Ресурс не найден
+                status: 404
+                detail: Ресурс не найден
+                correlationId: 00000000-0000-4000-8000-000000000007
+        '503':
+          description: Сервис временно недоступен
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:runroute:error:503
+                title: Сервис временно недоступен
+                status: 503
+                detail: Сервис временно недоступен
+                correlationId: 00000000-0000-4000-8000-000000000007
+    put:
+      tags:
+      - public
+      summary: Создать или обновить мой профиль
+      operationId: putMyProfile
+      description: Полная замена профиля по sub токена, создаёт при отсутствии; повтор тела безопасен.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProfileUpdate'
+            example:
+              displayName: Анна
+              activity: RUN
+              active: true
+      responses:
+        '200':
+          description: Успешный ответ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Profile'
+              example: *id001
+        '400':
+          description: Некорректный запрос
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:runroute:error:400
+                title: Некорректный запрос
+                status: 400
+                detail: Некорректный запрос
+                correlationId: 00000000-0000-4000-8000-000000000007
+        '401':
+          description: Требуется авторизация
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:runroute:error:401
+                title: Требуется авторизация
+                status: 401
+                detail: Требуется авторизация
+                correlationId: 00000000-0000-4000-8000-000000000007
+        '403':
+          description: Доступ запрещён
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:runroute:error:403
+                title: Доступ запрещён
+                status: 403
+                detail: Доступ запрещён
+                correlationId: 00000000-0000-4000-8000-000000000007
+        '503':
+          description: Сервис временно недоступен
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:runroute:error:503
+                title: Сервис временно недоступен
+                status: 503
+                detail: Сервис временно недоступен
+                correlationId: 00000000-0000-4000-8000-000000000007
+  /internal/v1/profiles/{userId}:
+    get:
+      tags:
+      - internal
+      summary: Проверить профиль
+      operationId: checkProfile
+      description: Проверить профиль
+      security:
+      - serviceAuth: []
+      parameters:
+      - name: userId
+        in: path
+        required: true
+        schema: &id003
+          type: string
+          format: uuid
+        example: 00000000-0000-4000-8000-000000000002
+      responses:
+        '200':
+          description: Успешный ответ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Profile'
+              example: *id001
+        '400':
+          description: Некорректный запрос
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:runroute:error:400
+                title: Некорректный запрос
+                status: 400
+                detail: Некорректный запрос
+                correlationId: 00000000-0000-4000-8000-000000000007
+        '401':
+          description: Требуется авторизация
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:runroute:error:401
+                title: Требуется авторизация
+                status: 401
+                detail: Требуется авторизация
+                correlationId: 00000000-0000-4000-8000-000000000007
+        '403':
+          description: Доступ запрещён
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:runroute:error:403
+                title: Доступ запрещён
+                status: 403
+                detail: Доступ запрещён
+                correlationId: 00000000-0000-4000-8000-000000000007
+        '404':
+          description: Ресурс не найден
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:runroute:error:404
+                title: Ресурс не найден
+                status: 404
+                detail: Ресурс не найден
+                correlationId: 00000000-0000-4000-8000-000000000007
+        '503':
+          description: Сервис временно недоступен
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:runroute:error:503
+                title: Сервис временно недоступен
+                status: 503
+                detail: Сервис временно недоступен
+                correlationId: 00000000-0000-4000-8000-000000000007
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+    serviceAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    Problem:
+      type: object
+      required:
+      - type
+      - title
+      - status
+      - detail
+      - correlationId
+      properties:
+        type:
+          type: string
+          format: uri
+        title: &id002
+          type: string
+        status:
+          type: integer
+        detail: *id002
+        correlationId: *id003
+    Profile:
+      type: object
+      required:
+      - id
+      - displayName
+      - activity
+      - active
+      properties:
+        id: *id003
+        displayName: &id004
+          type: string
+          minLength: 1
+          maxLength: 80
+        activity: &id005
+          type: string
+          enum:
+          - RUN
+          - WALK
+        active: &id006
+          type: boolean
+    ProfileUpdate:
+      type: object
+      required:
+      - displayName
+      - activity
+      - active
+      properties:
+        displayName: *id004
+        activity: *id005
+        active: *id006

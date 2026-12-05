@@ -1,0 +1,14 @@
+{
+  "name": "runroute-microservices",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Контракты и документация лабораторной №3",
+  "scripts": {
+    "lint": "redocly lint api/route-service.yaml api/profile-service.yaml api/group-run-service.yaml api/notification-service.yaml --config redocly.yaml",
+    "lint:async": "redocly lint api/asyncapi.yaml --config redocly.yaml",
+    "lint:all": "npm run lint && npm run lint:async"
+  },
+  "devDependencies": {
+    "@redocly/cli": "2.87.0"
+  }
+}

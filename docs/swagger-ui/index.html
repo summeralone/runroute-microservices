@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Swagger UI — RunRoute</title>
+    <link rel="stylesheet" href="../site.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5.11.0/swagger-ui.css">
+</head>
+<body>
+    <header>
+        <h1>RunRoute · Swagger UI</h1>
+        <nav>
+            <a href="../../index.html">Главная</a>
+            <a href="../swagger-ui/">Swagger UI</a>
+            <a href="../swagger-editor/">Swagger Editor</a>
+            <a href="../../api/asyncapi.yaml">AsyncAPI (YAML)</a>
+        </nav>
+    </header>
+
+    <main style="max-width: 1400px;">
+        <p id="error" role="alert" hidden></p>
+        <div id="swagger-ui"></div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5.11.0/swagger-ui-bundle.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5.11.0/swagger-ui-standalone-preset.js"></script>
+    <script>
+        const services = [
+            { name: 'route-service', url: '../../api/route-service.yaml' },
+            { name: 'profile-service', url: '../../api/profile-service.yaml' },
+            { name: 'group-run-service', url: '../../api/group-run-service.yaml' },
+            { name: 'notification-service', url: '../../api/notification-service.yaml' }
+        ];
+
+        if (!window.SwaggerUIBundle || !window.SwaggerUIStandalonePreset) {
+            const error = document.getElementById('error');
+            error.textContent = 'Не удалось загрузить Swagger UI.';
+            error.hidden = false;
+        } else {
+            SwaggerUIBundle({
+                dom_id: '#swagger-ui',
+                urls: services,
+                presets: [
+                    SwaggerUIBundle.presets.apis,
+                    SwaggerUIStandalonePreset
+                ],
+                layout: 'StandaloneLayout',
+                validatorUrl: null,
+                supportedSubmitMethods: [],
+                persistAuthorization: false
+            });
+        }
+    </script>
+</body>
+</html>
