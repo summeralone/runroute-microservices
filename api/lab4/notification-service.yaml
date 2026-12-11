@@ -1,0 +1,568 @@
+openapi: 3.0.3
+info:
+  title: notification-service
+  version: 1.0.0
+  description: Персональные приглашения
+servers:
+- url: /
+  description: Корень API сервиса; публичные пути через Gateway
+tags:
+- name: public
+  description: Клиент через Gateway
+- name: internal
+  description: Только межсервисные вызовы
+security:
+- bearerAuth: []
+paths:
+  /api/v1/invitations:
+    get:
+      tags:
+      - public
+      summary: Мои приглашения
+      operationId: listInvitations
+      description: Только VISIBLE для текущего получателя, сортировка по runId.
+      parameters:
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+        example: 1
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          default: 20
+          maximum: 100
+        example: 20
+      responses:
+        '200':
+          description: Успешный ответ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvitationPage'
+              example:
+                items:
+                - &id001
+                  routeId: 00000000-0000-4000-8000-000000000001
+                  inviteeId: 00000000-0000-4000-8000-000000000003
+                  startsAt: '2027-01-20T08:00:00Z'
+                  organizerId: 00000000-0000-4000-8000-000000000002
+                  runId: 00000000-0000-4000-8000-000000000004
+                  status: VISIBLE
+                page: 1
+                size: 20
+                total: 1
+        '400':
+          description: Некорректный запрос
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:runroute:error:400
+                title: Некорректный запрос
+                status: 400
+                detail: Некорректный запрос
+                correlationId: 00000000-0000-4000-8000-000000000007
+                instance: urn:uuid:00000000-0000-4000-8000-000000000007
+        '401':
+          description: Требуется авторизация
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:runroute:error:401
+                title: Требуется авторизация
+                status: 401
+                detail: Требуется авторизация
+                correlationId: 00000000-0000-4000-8000-000000000007
+                instance: urn:uuid:00000000-0000-4000-8000-000000000007
+        '403':
+          description: Доступ запрещён
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:runroute:error:403
+                title: Доступ запрещён
+                status: 403
+                detail: Доступ запрещён
+                correlationId: 00000000-0000-4000-8000-000000000007
+                instance: urn:uuid:00000000-0000-4000-8000-000000000007
+        '503':
+          description: Сервис временно недоступен
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:runroute:error:503
+                title: Сервис временно недоступен
+                status: 503
+                detail: Сервис временно недоступен
+                correlationId: 00000000-0000-4000-8000-000000000007
+                instance: urn:uuid:00000000-0000-4000-8000-000000000007
+  /api/v1/invitations/{runId}:
+    get:
+      tags:
+      - public
+      summary: Получить приглашение
+      operationId: getInvitation
+      description: Только VISIBLE для текущего получателя; остальные состояния возвращают 404.
+      parameters:
+      - name: runId
+        in: path
+        required: true
+        schema: &id002
+          type: string
+          format: uuid
+        example: 00000000-0000-4000-8000-000000000004
+      responses:
+        '200':
+          description: Успешный ответ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Invitation'
+              example: *id001
+        '400':
+          description: Некорректный запрос
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:runroute:error:400
+                title: Некорректный запрос
+                status: 400
+                detail: Некорректный запрос
+                correlationId: 00000000-0000-4000-8000-000000000007
+                instance: urn:uuid:00000000-0000-4000-8000-000000000007
+        '401':
+          description: Требуется авторизация
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:runroute:error:401
+                title: Требуется авторизация
+                status: 401
+                detail: Требуется авторизация
+                correlationId: 00000000-0000-4000-8000-000000000007
+                instance: urn:uuid:00000000-0000-4000-8000-000000000007
+        '403':
+          description: Доступ запрещён
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:runroute:error:403
+                title: Доступ запрещён
+                status: 403
+                detail: Доступ запрещён
+                correlationId: 00000000-0000-4000-8000-000000000007
+                instance: urn:uuid:00000000-0000-4000-8000-000000000007
+        '404':
+          description: Ресурс не найден
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:runroute:error:404
+                title: Ресурс не найден
+                status: 404
+                detail: Ресурс не найден
+                correlationId: 00000000-0000-4000-8000-000000000007
+                instance: urn:uuid:00000000-0000-4000-8000-000000000007
+        '503':
+          description: Сервис временно недоступен
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:runroute:error:503
+                title: Сервис временно недоступен
+                status: 503
+                detail: Сервис временно недоступен
+                correlationId: 00000000-0000-4000-8000-000000000007
+                instance: urn:uuid:00000000-0000-4000-8000-000000000007
+  /internal/v1/invitations/{runId}:
+    put:
+      tags:
+      - internal
+      summary: Подготовить приглашение
+      operationId: prepareInvitation
+      description: Создаёт DRAFT; повтор с тем же runId и телом возвращает существующую запись. CANCELLED
+        или другое тело — 409.
+      security:
+      - serviceAuth: []
+      parameters:
+      - name: runId
+        in: path
+        required: true
+        schema: *id002
+        example: 00000000-0000-4000-8000-000000000004
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PrepareInvitation'
+            example:
+              routeId: 00000000-0000-4000-8000-000000000001
+              inviteeId: 00000000-0000-4000-8000-000000000003
+              startsAt: '2027-01-20T08:00:00Z'
+              organizerId: 00000000-0000-4000-8000-000000000002
+      responses:
+        '200':
+          description: Успешный ответ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Invitation'
+              example:
+                routeId: 00000000-0000-4000-8000-000000000001
+                inviteeId: 00000000-0000-4000-8000-000000000003
+                startsAt: '2027-01-20T08:00:00Z'
+                organizerId: 00000000-0000-4000-8000-000000000002
+                runId: 00000000-0000-4000-8000-000000000004
+                status: DRAFT
+        '400':
+          description: Некорректный запрос
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:runroute:error:400
+                title: Некорректный запрос
+                status: 400
+                detail: Некорректный запрос
+                correlationId: 00000000-0000-4000-8000-000000000007
+                instance: urn:uuid:00000000-0000-4000-8000-000000000007
+        '401':
+          description: Требуется авторизация
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:runroute:error:401
+                title: Требуется авторизация
+                status: 401
+                detail: Требуется авторизация
+                correlationId: 00000000-0000-4000-8000-000000000007
+                instance: urn:uuid:00000000-0000-4000-8000-000000000007
+        '403':
+          description: Доступ запрещён
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:runroute:error:403
+                title: Доступ запрещён
+                status: 403
+                detail: Доступ запрещён
+                correlationId: 00000000-0000-4000-8000-000000000007
+                instance: urn:uuid:00000000-0000-4000-8000-000000000007
+        '409':
+          description: Конфликт
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:runroute:error:409
+                title: Конфликт
+                status: 409
+                detail: Конфликт
+                correlationId: 00000000-0000-4000-8000-000000000007
+                instance: urn:uuid:00000000-0000-4000-8000-000000000007
+        '503':
+          description: Сервис временно недоступен
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:runroute:error:503
+                title: Сервис временно недоступен
+                status: 503
+                detail: Сервис временно недоступен
+                correlationId: 00000000-0000-4000-8000-000000000007
+                instance: urn:uuid:00000000-0000-4000-8000-000000000007
+    delete:
+      tags:
+      - internal
+      summary: Отозвать приглашение
+      operationId: cancelInvitation
+      description: Сохраняет CANCELLED или tombstone даже при отсутствии приглашения; повтор возвращает
+        204.
+      security:
+      - serviceAuth: []
+      parameters:
+      - name: runId
+        in: path
+        required: true
+        schema: *id002
+        example: 00000000-0000-4000-8000-000000000004
+      responses:
+        '204':
+          description: Операция выполнена, тело отсутствует
+        '400':
+          description: Некорректный запрос
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:runroute:error:400
+                title: Некорректный запрос
+                status: 400
+                detail: Некорректный запрос
+                correlationId: 00000000-0000-4000-8000-000000000007
+                instance: urn:uuid:00000000-0000-4000-8000-000000000007
+        '401':
+          description: Требуется авторизация
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:runroute:error:401
+                title: Требуется авторизация
+                status: 401
+                detail: Требуется авторизация
+                correlationId: 00000000-0000-4000-8000-000000000007
+                instance: urn:uuid:00000000-0000-4000-8000-000000000007
+        '403':
+          description: Доступ запрещён
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:runroute:error:403
+                title: Доступ запрещён
+                status: 403
+                detail: Доступ запрещён
+                correlationId: 00000000-0000-4000-8000-000000000007
+                instance: urn:uuid:00000000-0000-4000-8000-000000000007
+        '503':
+          description: Сервис временно недоступен
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:runroute:error:503
+                title: Сервис временно недоступен
+                status: 503
+                detail: Сервис временно недоступен
+                correlationId: 00000000-0000-4000-8000-000000000007
+                instance: urn:uuid:00000000-0000-4000-8000-000000000007
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+    serviceAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    Problem:
+      type: object
+      required:
+      - type
+      - title
+      - status
+      - detail
+      - correlationId
+      - instance
+      properties:
+        instance:
+          type: string
+          format: uri
+        type:
+          type: string
+          format: uri
+        title: &id003
+          type: string
+        status:
+          type: integer
+        detail: *id003
+        correlationId: *id002
+    PrepareInvitation:
+      type: object
+      required:
+      - routeId
+      - inviteeId
+      - startsAt
+      - organizerId
+      properties:
+        routeId: *id002
+        inviteeId: *id002
+        startsAt: &id004
+          type: string
+          format: date-time
+        organizerId: *id002
+    Invitation:
+      type: object
+      required:
+      - runId
+      - routeId
+      - inviteeId
+      - startsAt
+      - organizerId
+      - status
+      properties:
+        runId: *id002
+        routeId: *id002
+        inviteeId: *id002
+        startsAt: *id004
+        organizerId: *id002
+        status:
+          type: string
+          enum:
+          - DRAFT
+          - VISIBLE
+          - CANCELLED
+    InvitationPage:
+      type: object
+      required:
+      - items
+      - page
+      - size
+      - total
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Invitation'
+        page:
+          type: integer
+          minimum: 1
+        size:
+          type: integer
+          minimum: 1
+          maximum: 100
+        total:
+          type: integer
+          minimum: 0
+    GroupRunConfirmed:
+      type: object
+      required:
+      - eventId
+      - eventType
+      - occurredAt
+      - schemaVersion
+      - correlationId
+      - payload
+      properties:
+        eventId: &id005
+          type: string
+          format: uuid
+        eventType:
+          type: string
+          enum:
+          - group-run.confirmed
+        occurredAt: &id006
+          type: string
+          format: date-time
+        schemaVersion:
+          type: integer
+          enum:
+          - 1
+        correlationId: *id005
+        payload:
+          type: object
+          required:
+          - runId
+          - routeId
+          - inviteeId
+          - startsAt
+          - organizerId
+          properties:
+            runId: *id005
+            routeId: *id005
+            inviteeId: *id005
+            startsAt: *id006
+            organizerId: *id005
+      example:
+        eventId: 00000000-0000-4000-8000-000000000005
+        eventType: group-run.confirmed
+        occurredAt: '2027-01-19T10:00:00Z'
+        schemaVersion: 1
+        correlationId: 00000000-0000-4000-8000-000000000004
+        payload:
+          routeId: 00000000-0000-4000-8000-000000000001
+          inviteeId: 00000000-0000-4000-8000-000000000003
+          startsAt: '2027-01-20T08:00:00Z'
+          organizerId: 00000000-0000-4000-8000-000000000002
+          runId: 00000000-0000-4000-8000-000000000004
+    GroupRunCancelled:
+      type: object
+      required:
+      - eventId
+      - eventType
+      - occurredAt
+      - schemaVersion
+      - correlationId
+      - payload
+      properties:
+        eventId: *id005
+        eventType:
+          type: string
+          enum:
+          - group-run.cancelled
+        occurredAt: *id006
+        schemaVersion:
+          type: integer
+          enum:
+          - 1
+        correlationId: *id005
+        payload:
+          type: object
+          required:
+          - runId
+          - routeId
+          - inviteeId
+          - startsAt
+          - organizerId
+          - reason
+          properties:
+            runId: *id005
+            routeId: *id005
+            inviteeId: *id005
+            startsAt: *id006
+            organizerId: *id005
+            reason:
+              type: string
+      example:
+        eventId: 00000000-0000-4000-8000-000000000006
+        eventType: group-run.cancelled
+        occurredAt: '2027-01-19T10:00:00Z'
+        schemaVersion: 1
+        correlationId: 00000000-0000-4000-8000-000000000004
+        payload:
+          routeId: 00000000-0000-4000-8000-000000000001
+          inviteeId: 00000000-0000-4000-8000-000000000003
+          startsAt: '2027-01-20T08:00:00Z'
+          organizerId: 00000000-0000-4000-8000-000000000002
+          runId: 00000000-0000-4000-8000-000000000004
+          reason: INVITATION_TIMEOUT

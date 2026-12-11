@@ -1,0 +1,184 @@
+asyncapi: 2.6.0
+info:
+  title: RunRoute — события совместных пробежек
+  version: 1.1.0
+  description: Group Run публикует события. Notification фиксирует Kafka offset после коммита PostgreSQL.
+defaultContentType: application/json
+servers:
+  local:
+    url: kafka:9092
+    protocol: kafka
+    description: Kafka KRaft во внутренней сети Docker Compose.
+    security: []
+channels:
+  runroute.group-runs.v1:
+    description: События одной пробежки используют runId как Kafka key и попадают в одну партицию.
+    subscribe:
+      operationId: sendGroupRunEvent
+      summary: Group Run публикует событие для Notification
+      message:
+        oneOf:
+        - $ref: '#/components/messages/GroupRunConfirmed'
+        - $ref: '#/components/messages/GroupRunCancelled'
+    x-consumer-group: runroute-notification-v1
+    x-invalid-topic: runroute.group-runs.invalid.v1
+components:
+  messages:
+    GroupRunConfirmed:
+      name: GroupRunConfirmed
+      title: group-run.confirmed
+      contentType: application/json
+      bindings:
+        kafka:
+          key:
+            type: string
+            format: uuid
+          bindingVersion: '0.5.0'
+      correlationId:
+        location: $message.payload#/correlationId
+      payload:
+        type: object
+        required:
+        - eventId
+        - eventType
+        - occurredAt
+        - schemaVersion
+        - correlationId
+        - payload
+        properties:
+          eventId:
+            type: string
+            format: uuid
+          eventType:
+            type: string
+            enum:
+            - group-run.confirmed
+          occurredAt:
+            type: string
+            format: date-time
+          schemaVersion:
+            type: integer
+            enum:
+            - 1
+          correlationId:
+            type: string
+            format: uuid
+          payload:
+            type: object
+            required:
+            - runId
+            - routeId
+            - inviteeId
+            - startsAt
+            - organizerId
+            properties:
+              runId:
+                type: string
+                format: uuid
+              routeId:
+                type: string
+                format: uuid
+              inviteeId:
+                type: string
+                format: uuid
+              startsAt:
+                type: string
+                format: date-time
+              organizerId:
+                type: string
+                format: uuid
+      examples:
+      - name: example
+        payload:
+          eventId: 00000000-0000-4000-8000-000000000005
+          eventType: group-run.confirmed
+          occurredAt: '2027-01-19T10:00:00Z'
+          schemaVersion: 1
+          correlationId: 00000000-0000-4000-8000-000000000004
+          payload:
+            routeId: 00000000-0000-4000-8000-000000000001
+            inviteeId: 00000000-0000-4000-8000-000000000003
+            startsAt: '2027-01-20T08:00:00Z'
+            organizerId: 00000000-0000-4000-8000-000000000002
+            runId: 00000000-0000-4000-8000-000000000004
+    GroupRunCancelled:
+      name: GroupRunCancelled
+      title: group-run.cancelled
+      contentType: application/json
+      bindings:
+        kafka:
+          key:
+            type: string
+            format: uuid
+          bindingVersion: '0.5.0'
+      correlationId:
+        location: $message.payload#/correlationId
+      payload:
+        type: object
+        required:
+        - eventId
+        - eventType
+        - occurredAt
+        - schemaVersion
+        - correlationId
+        - payload
+        properties:
+          eventId:
+            type: string
+            format: uuid
+          eventType:
+            type: string
+            enum:
+            - group-run.cancelled
+          occurredAt:
+            type: string
+            format: date-time
+          schemaVersion:
+            type: integer
+            enum:
+            - 1
+          correlationId:
+            type: string
+            format: uuid
+          payload:
+            type: object
+            required:
+            - runId
+            - routeId
+            - inviteeId
+            - startsAt
+            - organizerId
+            - reason
+            properties:
+              runId:
+                type: string
+                format: uuid
+              routeId:
+                type: string
+                format: uuid
+              inviteeId:
+                type: string
+                format: uuid
+              startsAt:
+                type: string
+                format: date-time
+              organizerId:
+                type: string
+                format: uuid
+              reason:
+                type: string
+      examples:
+      - name: example
+        payload:
+          eventId: 00000000-0000-4000-8000-000000000006
+          eventType: group-run.cancelled
+          occurredAt: '2027-01-19T10:00:00Z'
+          schemaVersion: 1
+          correlationId: 00000000-0000-4000-8000-000000000004
+          payload:
+            routeId: 00000000-0000-4000-8000-000000000001
+            inviteeId: 00000000-0000-4000-8000-000000000003
+            startsAt: '2027-01-20T08:00:00Z'
+            organizerId: 00000000-0000-4000-8000-000000000002
+            runId: 00000000-0000-4000-8000-000000000004
+            reason: INVITATION_TIMEOUT

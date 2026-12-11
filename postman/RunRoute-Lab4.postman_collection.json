@@ -1,0 +1,1189 @@
+{
+  "info": {
+    "name": "RunRoute · ЛР №4",
+    "description": "Выберите RunRoute Local. Запускайте папки через Runner или запросы через Send. Для 06 переключайте состояние Route вручную. Для 07 включите DEMO_FAILURES=1.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "00. System / Health",
+      "item": [
+        {
+          "name": "Проверить Gateway",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+                  "pm.test(\"Данные ответа\",()=>{const d=pm.response.json();pm.expect(d.status).to.eql(\"ok\");});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "description": "Проверить Gateway",
+            "url": "{{baseUrl}}/health",
+            "header": []
+          }
+        },
+        {
+          "name": "Получить профиль организатора",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+                  "pm.test(\"Данные ответа\",()=>{const d=pm.response.json();pm.expect(d.id).to.eql(pm.environment.get(\"organizerId\"));});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "description": "Получить профиль организатора",
+            "url": "{{baseUrl}}/api/v1/profiles/me",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{organizerToken}}"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Получить каталог маршрутов",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+                  "pm.test(\"Данные ответа\",()=>{const d=pm.response.json();pm.expect(d.items).to.be.an(\"array\");});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "description": "Получить каталог маршрутов",
+            "url": "{{baseUrl}}/api/v1/routes",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{organizerToken}}"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Проверить API пробежек",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+                  "pm.test(\"Данные ответа\",()=>{const d=pm.response.json();pm.expect(d.items).to.be.an(\"array\");});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "description": "Проверить API пробежек",
+            "url": "{{baseUrl}}/api/v1/group-runs",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{organizerToken}}"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Получить видимые приглашения",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+                  "pm.test(\"Данные ответа\",()=>{const d=pm.response.json();d.items.forEach(row=>pm.expect(row.status).to.eql(\"VISIBLE\"));});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "description": "Получить видимые приглашения",
+            "url": "{{baseUrl}}/api/v1/invitations",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{inviteeToken}}"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "01. Profile Service",
+      "item": [
+        {
+          "name": "Запомнить исходный профиль",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+                  "pm.test(\"Данные ответа\",()=>{const d=pm.response.json();pm.expect(d.id).to.eql(pm.environment.get(\"organizerId\"));pm.environment.set(\"profileBackup\",JSON.stringify(d));});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "description": "Запомнить исходный профиль",
+            "url": "{{baseUrl}}/api/v1/profiles/me",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{organizerToken}}"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Получить профиль приглашённого",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+                  "pm.test(\"Данные ответа\",()=>{const d=pm.response.json();pm.expect(d.id).to.eql(pm.environment.get(\"inviteeId\"));});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "description": "Получить профиль приглашённого",
+            "url": "{{baseUrl}}/api/v1/profiles/me",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{inviteeToken}}"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Изменить предпочтение на WALK",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const d=JSON.parse(pm.environment.get(\"profileBackup\")||'{\"displayName\":\"Организатор\",\"active\":true}');",
+                  "pm.environment.set(\"profileUpdate\",JSON.stringify({displayName:d.displayName,active:d.active,activity:\"WALK\"}));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+                  "pm.test(\"Данные ответа\",()=>{const d=pm.response.json();pm.expect(d.activity).to.eql(\"WALK\");});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "description": "Изменить предпочтение на WALK",
+            "url": "{{baseUrl}}/api/v1/profiles/me",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{organizerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{{profileUpdate}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Проверить сохранение предпочтения",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+                  "pm.test(\"Данные ответа\",()=>{const d=pm.response.json();pm.expect(d.activity).to.eql(\"WALK\");});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "description": "Проверить сохранение предпочтения",
+            "url": "{{baseUrl}}/api/v1/profiles/me",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{organizerToken}}"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Восстановить исходный профиль",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+                  "pm.test(\"Данные ответа\",()=>{const d=pm.response.json();pm.expect(d).to.deep.eql(JSON.parse(pm.environment.get(\"profileBackup\")));});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "description": "Восстановить исходный профиль",
+            "url": "{{baseUrl}}/api/v1/profiles/me",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{organizerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{{profileBackup}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Проверить отказ без токена",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\",()=>pm.response.to.have.status(401));",
+                  "pm.test(\"Данные ответа\",()=>{const d=pm.response.json();pm.expect(d.status).to.eql(401);[\"type\",\"title\",\"detail\",\"instance\",\"correlationId\"].forEach(k=>pm.expect(d[k]).to.be.a(\"string\"));pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\");});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "description": "Проверить отказ без токена",
+            "url": "{{baseUrl}}/api/v1/profiles/me",
+            "header": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "02. Route Service",
+      "item": [
+        {
+          "name": "Получить каталог маршрутов",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+                  "pm.test(\"Данные ответа\",()=>{const d=pm.response.json();pm.expect(d.items).to.be.an(\"array\");});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "description": "Получить каталог маршрутов",
+            "url": "{{baseUrl}}/api/v1/routes",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{organizerToken}}"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Прочитать конкретный маршрут",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+                  "pm.test(\"Данные ответа\",()=>{const d=pm.response.json();pm.expect(d.id).to.eql(pm.environment.get(\"routeId\"));});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "description": "Прочитать конкретный маршрут",
+            "url": "{{baseUrl}}/api/v1/routes/{{routeId}}",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{organizerToken}}"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Получить предварительный маршрут",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+                  "pm.test(\"Данные ответа\",()=>{const d=pm.response.json();pm.expect(d.simulated).to.eql(true);pm.expect(d.geometry).to.have.lengthOf(2);});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "description": "Получить предварительный маршрут",
+            "url": "{{baseUrl}}/api/v1/routes/preview",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{organizerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"start\": {\n    \"latitude\": 47.2,\n    \"longitude\": 39.7\n  },\n  \"finish\": {\n    \"latitude\": 47.21,\n    \"longitude\": 39.71\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Отклонить совпадающие координаты",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\",()=>pm.response.to.have.status(400));",
+                  "pm.test(\"Данные ответа\",()=>{const d=pm.response.json();pm.expect(d.status).to.eql(400);[\"type\",\"title\",\"detail\",\"instance\",\"correlationId\"].forEach(k=>pm.expect(d[k]).to.be.a(\"string\"));pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\");});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "description": "Отклонить совпадающие координаты",
+            "url": "{{baseUrl}}/api/v1/routes/preview",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{organizerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"start\": {\n    \"latitude\": 47.2,\n    \"longitude\": 39.7\n  },\n  \"finish\": {\n    \"latitude\": 47.2,\n    \"longitude\": 39.7\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "03. Group Run Service",
+      "item": [
+        {
+          "name": "Создать пробежку и сохранить ID",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.environment.set(\"idemKey\",pm.variables.replaceIn(\"{{$guid}}\"));",
+                  "pm.environment.set(\"idemBody\",JSON.stringify({routeId:pm.environment.get(\"routeId\"),inviteeId:pm.environment.get(\"inviteeId\"),startsAt:new Date(Date.now()+86400000).toISOString()}));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 202\",()=>pm.response.to.have.status(202));",
+                  "pm.test(\"Данные ответа\",()=>{const d=pm.response.json();pm.expect(d.status).to.eql(\"PENDING\");pm.expect(d.id).to.match(/^[a-f0-9-]{36}$/);pm.environment.set(\"idemRunId\",d.id);});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "description": "Создаёт новый ключ и дату на завтра.",
+            "url": "{{baseUrl}}/api/v1/group-runs",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{idemKey}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{organizerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{{idemBody}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Дождаться статуса CONFIRMED",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const deadline=Date.now()+25000;",
+                  "const id=pm.environment.get(\"idemRunId\");",
+                  "function check(response){",
+                  "  let d;",
+                  "  try { d=response.json(); } catch (_) { d={}; }",
+                  "  if(response.code===200 && d.status===\"CONFIRMED\"){",
+                  "    pm.test(\"Конечный статус CONFIRMED\",()=>{",
+                  "      pm.expect(d.id||d.runId).to.eql(id);",
+                  "      ",
+                  "    });",
+                  "    return;",
+                  "  }",
+                  "  const pending=response.code===200 && d.status===\"PENDING\";",
+                  "  if(!pending || Date.now()>=deadline){",
+                  "    pm.test(\"Конечный статус CONFIRMED\",()=>{pm.expect(response.code).to.eql(200);pm.expect(d.status).to.eql(\"CONFIRMED\");});",
+                  "    return;",
+                  "  }",
+                  "  if(pm.environment.get(\"autoPoll\")===\"false\"){",
+                  "    pm.test(\"Ожидание. Нажмите Send повторно\",()=>pm.expect(pending).to.eql(true));",
+                  "    return;",
+                  "  }",
+                  "  setTimeout(()=>pm.sendRequest({url:pm.variables.replaceIn(pm.request.url.toString()),method:\"GET\",header:{Authorization:\"Bearer \"+pm.environment.get(\"organizerToken\")}},(error,next)=>{",
+                  "    if(error) pm.test(\"Повторный GET доступен\",()=>{throw error;});",
+                  "    else check(next);",
+                  "  }),650);",
+                  "}",
+                  "check(pm.response);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "description": "До 25 секунд повторяет GET. При autoPoll=false нажмите Send повторно.",
+            "url": "{{baseUrl}}/api/v1/group-runs/{{idemRunId}}",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{organizerToken}}"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Повторить исходный POST и проверить тот же ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 202\",()=>pm.response.to.have.status(202));",
+                  "pm.test(\"Данные ответа\",()=>{const d=pm.response.json();pm.expect(d.id).to.eql(pm.environment.get(\"idemRunId\"));pm.expect(d.status).to.eql(\"PENDING\");});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "description": "Повторить исходный POST и проверить тот же ID",
+            "url": "{{baseUrl}}/api/v1/group-runs",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{idemKey}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{organizerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{{idemBody}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Получить конфликт при изменённом теле",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const d=JSON.parse(pm.environment.get(\"idemBody\"));",
+                  "d.startsAt=new Date(Date.parse(d.startsAt)+3600000).toISOString();",
+                  "pm.environment.set(\"conflictingBody\",JSON.stringify(d));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 409\",()=>pm.response.to.have.status(409));",
+                  "pm.test(\"Данные ответа\",()=>{const d=pm.response.json();pm.expect(d.status).to.eql(409);[\"type\",\"title\",\"detail\",\"instance\",\"correlationId\"].forEach(k=>pm.expect(d[k]).to.be.a(\"string\"));pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\");});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "description": "Получить конфликт при изменённом теле",
+            "url": "{{baseUrl}}/api/v1/group-runs",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{idemKey}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{organizerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{{conflictingBody}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "04. Notification Service",
+      "item": [
+        {
+          "name": "Получить видимые приглашения",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+                  "pm.test(\"Данные ответа\",()=>{const d=pm.response.json();d.items.forEach(row=>pm.expect(row.status).to.eql(\"VISIBLE\"));});",
+                  "if (pm.environment.get(\"failedRunId\")) pm.test(\"Отменённое приглашение отсутствует в списке\", () => pm.expect(pm.response.json().items.some(row => row.runId === pm.environment.get(\"failedRunId\"))).to.eql(false));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "description": "Проверяет видимые записи, а после папки 07 дополнительно убеждается, что отменённой пробежки нет в списке. Точечный 404 проверяется в 07.",
+            "url": "{{baseUrl}}/api/v1/invitations",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{inviteeToken}}"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Дождаться статуса VISIBLE",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const deadline=Date.now()+25000;",
+                  "const id=pm.environment.get(\"idemRunId\");",
+                  "function check(response){",
+                  "  let d;",
+                  "  try { d=response.json(); } catch (_) { d={}; }",
+                  "  if(response.code===200 && d.status===\"VISIBLE\"){",
+                  "    pm.test(\"Конечный статус VISIBLE\",()=>{",
+                  "      pm.expect(d.id||d.runId).to.eql(id);",
+                  "      ",
+                  "    });",
+                  "    return;",
+                  "  }",
+                  "  const pending=response.code===404;",
+                  "  if(!pending || Date.now()>=deadline){",
+                  "    pm.test(\"Конечный статус VISIBLE\",()=>{pm.expect(response.code).to.eql(200);pm.expect(d.status).to.eql(\"VISIBLE\");});",
+                  "    return;",
+                  "  }",
+                  "  if(pm.environment.get(\"autoPoll\")===\"false\"){",
+                  "    pm.test(\"Ожидание. Нажмите Send повторно\",()=>pm.expect(pending).to.eql(true));",
+                  "    return;",
+                  "  }",
+                  "  setTimeout(()=>pm.sendRequest({url:pm.variables.replaceIn(pm.request.url.toString()),method:\"GET\",header:{Authorization:\"Bearer \"+pm.environment.get(\"inviteeToken\")}},(error,next)=>{",
+                  "    if(error) pm.test(\"Повторный GET доступен\",()=>{throw error;});",
+                  "    else check(next);",
+                  "  }),650);",
+                  "}",
+                  "check(pm.response);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "description": "До 25 секунд повторяет GET. При autoPoll=false нажмите Send повторно.",
+            "url": "{{baseUrl}}/api/v1/invitations/{{idemRunId}}",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{inviteeToken}}"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05. Successful Saga + Kafka",
+      "item": [
+        {
+          "name": "Получить профиль организатора",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+                  "pm.test(\"Данные ответа\",()=>{const d=pm.response.json();pm.expect(d.id).to.eql(pm.environment.get(\"organizerId\"));});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "description": "Получить профиль организатора",
+            "url": "{{baseUrl}}/api/v1/profiles/me",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{organizerToken}}"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Получить каталог маршрутов",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+                  "pm.test(\"Данные ответа\",()=>{const d=pm.response.json();pm.expect(d.items).to.be.an(\"array\");});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "description": "Получить каталог маршрутов",
+            "url": "{{baseUrl}}/api/v1/routes",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{organizerToken}}"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Создать пробежку и сохранить ID",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.environment.set(\"successKey\",pm.variables.replaceIn(\"{{$guid}}\"));",
+                  "pm.environment.set(\"successBody\",JSON.stringify({routeId:pm.environment.get(\"routeId\"),inviteeId:pm.environment.get(\"inviteeId\"),startsAt:new Date(Date.now()+86400000).toISOString()}));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 202\",()=>pm.response.to.have.status(202));",
+                  "pm.test(\"Данные ответа\",()=>{const d=pm.response.json();pm.expect(d.status).to.eql(\"PENDING\");pm.expect(d.id).to.match(/^[a-f0-9-]{36}$/);pm.environment.set(\"successRunId\",d.id);});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "description": "Создаёт новый ключ и дату на завтра.",
+            "url": "{{baseUrl}}/api/v1/group-runs",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{successKey}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{organizerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{{successBody}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Дождаться статуса CONFIRMED",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const deadline=Date.now()+25000;",
+                  "const id=pm.environment.get(\"successRunId\");",
+                  "function check(response){",
+                  "  let d;",
+                  "  try { d=response.json(); } catch (_) { d={}; }",
+                  "  if(response.code===200 && d.status===\"CONFIRMED\"){",
+                  "    pm.test(\"Конечный статус CONFIRMED\",()=>{",
+                  "      pm.expect(d.id||d.runId).to.eql(id);",
+                  "      ",
+                  "    });",
+                  "    return;",
+                  "  }",
+                  "  const pending=response.code===200 && d.status===\"PENDING\";",
+                  "  if(!pending || Date.now()>=deadline){",
+                  "    pm.test(\"Конечный статус CONFIRMED\",()=>{pm.expect(response.code).to.eql(200);pm.expect(d.status).to.eql(\"CONFIRMED\");});",
+                  "    return;",
+                  "  }",
+                  "  if(pm.environment.get(\"autoPoll\")===\"false\"){",
+                  "    pm.test(\"Ожидание. Нажмите Send повторно\",()=>pm.expect(pending).to.eql(true));",
+                  "    return;",
+                  "  }",
+                  "  setTimeout(()=>pm.sendRequest({url:pm.variables.replaceIn(pm.request.url.toString()),method:\"GET\",header:{Authorization:\"Bearer \"+pm.environment.get(\"organizerToken\")}},(error,next)=>{",
+                  "    if(error) pm.test(\"Повторный GET доступен\",()=>{throw error;});",
+                  "    else check(next);",
+                  "  }),650);",
+                  "}",
+                  "check(pm.response);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "description": "До 25 секунд повторяет GET. При autoPoll=false нажмите Send повторно.",
+            "url": "{{baseUrl}}/api/v1/group-runs/{{successRunId}}",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{organizerToken}}"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Дождаться статуса VISIBLE",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const deadline=Date.now()+25000;",
+                  "const id=pm.environment.get(\"successRunId\");",
+                  "function check(response){",
+                  "  let d;",
+                  "  try { d=response.json(); } catch (_) { d={}; }",
+                  "  if(response.code===200 && d.status===\"VISIBLE\"){",
+                  "    pm.test(\"Конечный статус VISIBLE\",()=>{",
+                  "      pm.expect(d.id||d.runId).to.eql(id);",
+                  "      ",
+                  "    });",
+                  "    return;",
+                  "  }",
+                  "  const pending=response.code===404;",
+                  "  if(!pending || Date.now()>=deadline){",
+                  "    pm.test(\"Конечный статус VISIBLE\",()=>{pm.expect(response.code).to.eql(200);pm.expect(d.status).to.eql(\"VISIBLE\");});",
+                  "    return;",
+                  "  }",
+                  "  if(pm.environment.get(\"autoPoll\")===\"false\"){",
+                  "    pm.test(\"Ожидание. Нажмите Send повторно\",()=>pm.expect(pending).to.eql(true));",
+                  "    return;",
+                  "  }",
+                  "  setTimeout(()=>pm.sendRequest({url:pm.variables.replaceIn(pm.request.url.toString()),method:\"GET\",header:{Authorization:\"Bearer \"+pm.environment.get(\"inviteeToken\")}},(error,next)=>{",
+                  "    if(error) pm.test(\"Повторный GET доступен\",()=>{throw error;});",
+                  "    else check(next);",
+                  "  }),650);",
+                  "}",
+                  "check(pm.response);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "description": "До 25 секунд повторяет GET. При autoPoll=false нажмите Send повторно.",
+            "url": "{{baseUrl}}/api/v1/invitations/{{successRunId}}",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{inviteeToken}}"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "06. Service Unavailable",
+      "item": [
+        {
+          "name": "Маршруты до остановки · 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+                  ""
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "description": "Маршруты до остановки · 200",
+            "url": "{{baseUrl}}/api/v1/routes",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{organizerToken}}"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Маршруты после docker compose stop route · 503",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 503\",()=>pm.response.to.have.status(503));",
+                  "pm.test(\"Данные ответа\",()=>{const d=pm.response.json();pm.expect(d.status).to.eql(503);[\"type\",\"title\",\"detail\",\"instance\",\"correlationId\"].forEach(k=>pm.expect(d[k]).to.be.a(\"string\"));pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\");});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "description": "Маршруты после docker compose stop route · 503",
+            "url": "{{baseUrl}}/api/v1/routes",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{organizerToken}}"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Маршруты после восстановления · 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\",()=>pm.response.to.have.status(200));",
+                  ""
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "description": "Маршруты после восстановления · 200",
+            "url": "{{baseUrl}}/api/v1/routes",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{organizerToken}}"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "07. Failed Saga + Compensation",
+      "item": [
+        {
+          "name": "Создать пробежку и сохранить ID",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.environment.set(\"failedKey\",pm.variables.replaceIn(\"{{$guid}}\"));",
+                  "pm.environment.set(\"failedBody\",JSON.stringify({routeId:pm.environment.get(\"routeId\"),inviteeId:pm.environment.get(\"inviteeId\"),startsAt:new Date(Date.now()+86400000).toISOString()}));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 202\",()=>pm.response.to.have.status(202));",
+                  "pm.test(\"Данные ответа\",()=>{const d=pm.response.json();pm.expect(d.status).to.eql(\"PENDING\");pm.expect(d.id).to.match(/^[a-f0-9-]{36}$/);pm.environment.set(\"failedRunId\",d.id);});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "description": "Требует DEMO_FAILURES=1. Имитирует потерю ответа после DRAFT.",
+            "url": "{{baseUrl}}/api/v1/group-runs",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{failedKey}}"
+              },
+              {
+                "key": "X-Demo-Failure",
+                "value": "after-draft"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{organizerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{{failedBody}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Дождаться статуса CANCELLED",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const deadline=Date.now()+25000;",
+                  "const id=pm.environment.get(\"failedRunId\");",
+                  "function check(response){",
+                  "  let d;",
+                  "  try { d=response.json(); } catch (_) { d={}; }",
+                  "  if(response.code===200 && d.status===\"CANCELLED\"){",
+                  "    pm.test(\"Конечный статус CANCELLED\",()=>{",
+                  "      pm.expect(d.id||d.runId).to.eql(id);",
+                  "      pm.expect(d.reason).to.eql(\"INVITATION_TIMEOUT\");",
+                  "    });",
+                  "    return;",
+                  "  }",
+                  "  const pending=response.code===200 && d.status===\"PENDING\";",
+                  "  if(!pending || Date.now()>=deadline){",
+                  "    pm.test(\"Конечный статус CANCELLED\",()=>{pm.expect(response.code).to.eql(200);pm.expect(d.status).to.eql(\"CANCELLED\");});",
+                  "    return;",
+                  "  }",
+                  "  if(pm.environment.get(\"autoPoll\")===\"false\"){",
+                  "    pm.test(\"Ожидание. Нажмите Send повторно\",()=>pm.expect(pending).to.eql(true));",
+                  "    return;",
+                  "  }",
+                  "  setTimeout(()=>pm.sendRequest({url:pm.variables.replaceIn(pm.request.url.toString()),method:\"GET\",header:{Authorization:\"Bearer \"+pm.environment.get(\"organizerToken\")}},(error,next)=>{",
+                  "    if(error) pm.test(\"Повторный GET доступен\",()=>{throw error;});",
+                  "    else check(next);",
+                  "  }),650);",
+                  "}",
+                  "check(pm.response);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "description": "До 25 секунд повторяет GET. При autoPoll=false нажмите Send повторно.",
+            "url": "{{baseUrl}}/api/v1/group-runs/{{failedRunId}}",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{organizerToken}}"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Проверить, что приглашение скрыто",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\",()=>pm.response.to.have.status(404));",
+                  "pm.test(\"Данные ответа\",()=>{const d=pm.response.json();pm.expect(d.status).to.eql(404);[\"type\",\"title\",\"detail\",\"instance\",\"correlationId\"].forEach(k=>pm.expect(d[k]).to.be.a(\"string\"));pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\");});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "description": "Выполните после конечного статуса CANCELLED из папки 07.",
+            "url": "{{baseUrl}}/api/v1/invitations/{{failedRunId}}",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{inviteeToken}}"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
