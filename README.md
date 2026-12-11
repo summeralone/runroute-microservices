@@ -12,6 +12,7 @@ GitHub Actions проверяет четыре микросервиса RunRoute
 | Test | Выполнены модульные тесты Pytest. |
 | Package | Собраны Docker-образы Profile, Route, Group Run и Notification. |
 | Publish | Готовые образы из main отправлены в GHCR с тегом по SHA коммита. |
+| Deploy | Временное окружение Docker Compose на раннере. Загружает образы коммита из GHCR, проверяет API через Nginx и успешную сагу, затем удаляет контейнеры, сети и временные тома. |
 
 [Успешный прогон](https://github.com/summeralone/runroute-microservices/actions/runs/48898491062) собрал и опубликовал четыре образа. [Неуспешный прогон](https://github.com/summeralone/runroute-microservices/actions/runs/48898553285) остановился в Test из-за несовпадения `WALK` и `RUN`.
 

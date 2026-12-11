@@ -1,0 +1,15 @@
+services:
+  profile:
+    image: ${RUNROUTE_IMAGE_PREFIX:?set image prefix}-profile:${RUNROUTE_IMAGE_TAG:?set image tag}
+    build: !reset null
+  route:
+    image: ${RUNROUTE_IMAGE_PREFIX:?set image prefix}-route:${RUNROUTE_IMAGE_TAG:?set image tag}
+    build: !reset null
+  group-run:
+    image: ${RUNROUTE_IMAGE_PREFIX:?set image prefix}-group-run:${RUNROUTE_IMAGE_TAG:?set image tag}
+    build: !reset null
+  notification:
+    image: ${RUNROUTE_IMAGE_PREFIX:?set image prefix}-notification:${RUNROUTE_IMAGE_TAG:?set image tag}
+    build: !reset null
+  kafka-ui:
+    profiles: [kafka-ui]
