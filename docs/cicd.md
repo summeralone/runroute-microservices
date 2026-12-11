@@ -30,3 +30,9 @@ GitHub Actions запускает проверки в репозитории и 
 | Route | [runroute-microservices-route](https://github.com/users/summeralone/packages/container/package/runroute-microservices-route) |
 | Group Run | [runroute-microservices-group-run](https://github.com/users/summeralone/packages/container/package/runroute-microservices-group-run) |
 | Notification | [runroute-microservices-notification](https://github.com/users/summeralone/packages/container/package/runroute-microservices-notification) |
+
+### Снимки GitHub Actions
+
+![Успешный запуск с публикацией образов](ci-success.jpg)
+
+![Неуспешный запуск с ошибкой модульного теста](ci-failure.jpg)
