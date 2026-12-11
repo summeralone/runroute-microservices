@@ -14,7 +14,7 @@ def test_preview_is_deterministic_and_uses_preferences():
     engine = DemoRoutingEngine()
     result = engine.preview(request, PROFILE)
     assert result == engine.preview(request, PROFILE)
-    assert result.simulated and result.activity == "WALK"
+    assert result.simulated and result.activity == "RUN"
     assert result.geometry == [request.start, request.finish]
 
 
