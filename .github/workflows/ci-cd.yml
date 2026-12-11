@@ -116,4 +116,5 @@ jobs:
           for service in profile route group-run notification; do
             docker load -i "images/$service.tar"
             docker push "$IMAGE_PREFIX-$service:$IMAGE_TAG"
+            docker buildx imagetools inspect "$IMAGE_PREFIX-$service:$IMAGE_TAG"
           done

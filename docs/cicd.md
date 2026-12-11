@@ -7,7 +7,7 @@ GitHub Actions запускает проверки в репозитории и 
 | Build | Устанавливает зависимости, проверяет их совместимость и синтаксис модулей Python. |
 | Test | Запускает модульные тесты Pytest. Любое падение блокирует сборку образов. |
 | Package | Собирает четыре Dockerfile в параллельной матрице. Для main сохраняет собранные Docker-образы как артефакты запуска. |
-| Publish | После завершения всей матрицы загружает те же образы из артефактов и отправляет их в GHCR. |
+| Publish | После завершения всей матрицы загружает те же образы из артефактов отправляет их в GHCR и читает манифесты опубликованных тегов из реестра. |
 
 Кэш pip привязан к файлам зависимостей, кэш слоёв Docker разделён по сервисам. Публикация доступна только при push в main. Встроенный `GITHUB_TOKEN` получает право `packages: write` только в задании Publish. Тег образа имеет вид `sha-<полный SHA коммита>`.
 
@@ -16,3 +16,17 @@ GitHub Actions запускает проверки в репозитории и 
 Откройте [запуски CI/CD](https://github.com/summeralone/runroute-microservices/actions/workflows/ci-cd.yml). Выберите запуск и проверьте результаты Build, Test, четырёх заданий Package и Publish. Локально выполните `python -m pip install -r requirements-test.txt`, `python -m pytest -q tests/test_unit.py` и `docker compose build`.
 
 [Конфигурация GitHub Actions](../.github/workflows/ci-cd.yml) · [Документация GitHub о публикации Docker-образов](https://docs.github.com/en/actions/tutorials/publish-packages/publish-docker-images).
+
+## Результаты запусков
+
+- [Успешный запуск в main](https://github.com/summeralone/runroute-microservices/actions/runs/48898491062) установил зависимости, выполнил шесть модульных тестов и собрал четыре образа. [Журнал публикации](https://github.com/summeralone/runroute-microservices/actions/runs/48898491062/job/150383696386) содержит подтверждённые GHCR дайджесты.
+- [Неуспешный запуск Pull Request](https://github.com/summeralone/runroute-microservices/actions/runs/48898553285) прошёл Build и остановился на Test. Тест маршрута ожидал `RUN` для профиля с предпочтением `WALK`. [Журнал Test](https://github.com/summeralone/runroute-microservices/actions/runs/48898553285/job/150383439538) зафиксировал `1 failed, 5 passed`. Задания Package и Publish пропущены, [Pull Request](https://github.com/summeralone/runroute-microservices/pull/1) закрыт без слияния.
+
+Опубликованный тег первого успешного прогона — `sha-e351121d8ebc13cb81a37b6fc704ca5dde2e6365`.
+
+| Сервис | GitHub Packages |
+|---|---|
+| Profile | [runroute-microservices-profile](https://github.com/users/summeralone/packages/container/package/runroute-microservices-profile) |
+| Route | [runroute-microservices-route](https://github.com/users/summeralone/packages/container/package/runroute-microservices-route) |
+| Group Run | [runroute-microservices-group-run](https://github.com/users/summeralone/packages/container/package/runroute-microservices-group-run) |
+| Notification | [runroute-microservices-notification](https://github.com/users/summeralone/packages/container/package/runroute-microservices-notification) |

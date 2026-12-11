@@ -13,6 +13,8 @@ GitHub Actions проверяет четыре микросервиса RunRoute
 | Package | Собраны Docker-образы Profile, Route, Group Run и Notification. |
 | Publish | Готовые образы из main отправлены в GHCR с тегом по SHA коммита. |
 
+[Успешный прогон](https://github.com/summeralone/runroute-microservices/actions/runs/48898491062) собрал и опубликовал четыре образа. [Неуспешный прогон](https://github.com/summeralone/runroute-microservices/actions/runs/48898553285) остановился в Test из-за несовпадения `WALK` и `RUN`.
+
 Пайплайн запускается при push в main и на Pull Request в main. Результаты проверок доступны в [GitHub Actions](https://github.com/summeralone/runroute-microservices/actions/workflows/ci-cd.yml). Команды локальной проверки и параметры сборки приведены в [технической документации](docs/cicd.md).
 
 ---
