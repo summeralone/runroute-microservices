@@ -14,7 +14,7 @@ GitHub Actions проверяет четыре микросервиса RunRoute
 | Publish | Готовые образы из main отправлены в GHCR с тегом по SHA коммита. |
 | Deploy | Временное окружение Docker Compose на раннере. Загружает образы коммита из GHCR, проверяет API через Nginx и успешную сагу, затем удаляет контейнеры, сети и временные тома. |
 
-[Успешный прогон](https://github.com/summeralone/runroute-microservices/actions/runs/48898491062) собрал и опубликовал четыре образа. [Неуспешный прогон](https://github.com/summeralone/runroute-microservices/actions/runs/48898553285) остановился в Test из-за несовпадения `WALK` и `RUN`.
+[Успешный прогон](https://github.com/summeralone/runroute-microservices/actions/runs/48901603243) прошёл все пять этапов, включая проверку временного окружения. [Неуспешный прогон](https://github.com/summeralone/runroute-microservices/actions/runs/48901661115) остановился в Test из-за несовпадения `WALK` и `RUN`. Package, Publish и Deploy были пропущены.
 
 Пайплайн запускается при push в main и на Pull Request в main. Результаты проверок доступны в [GitHub Actions](https://github.com/summeralone/runroute-microservices/actions/workflows/ci-cd.yml). Команды локальной проверки и параметры сборки приведены в [технической документации](docs/cicd.md).
 
