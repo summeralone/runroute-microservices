@@ -1,5 +1,22 @@
 # RunRoute
 
+## Лабораторная работа №5. Реализация CI/CD для микросервисной системы
+
+[![CI/CD](https://github.com/summeralone/runroute-microservices/actions/workflows/ci-cd.yml/badge.svg?branch=main)](https://github.com/summeralone/runroute-microservices/actions/workflows/ci-cd.yml)
+
+GitHub Actions проверяет четыре микросервиса RunRoute в одном репозитории. Платформа использует события GitHub для запуска проверок и встроенный токен для отправки образов в GHCR.
+
+| Этап | Результат |
+|---|---|
+| Build | Установлены и проверены зависимости и синтаксис Python. |
+| Test | Выполнены модульные тесты Pytest. |
+| Package | Собраны Docker-образы Profile, Route, Group Run и Notification. |
+| Publish | Готовые образы из main отправлены в GHCR с тегом по SHA коммита. |
+
+Пайплайн запускается при push в main и на Pull Request в main. Результаты проверок доступны в [GitHub Actions](https://github.com/summeralone/runroute-microservices/actions/workflows/ci-cd.yml). Команды локальной проверки и параметры сборки приведены в [технической документации](docs/cicd.md).
+
+---
+
 ## Лабораторная работа № 4. Реализация микросервисов
 
 Реализованы четыре сервиса из ЛР № 3. Profile хранит профили и предпочтения, Route ведёт каталог, Group Run координирует создание совместных пробежек, а Notification обрабатывает приглашения. Сервисы написаны на Python и FastAPI. Каждый использует отдельную базу PostgreSQL, а Docker Compose запускает всю систему.
